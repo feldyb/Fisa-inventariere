@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fișă Punctaj">
+<meta name="theme-color" content="#0d1f0a">
+<link rel="manifest" href="./manifest.json">
+<title>Fișă Punctaj Forestieră</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#0d1f0a; --forest:#1a3d14; --moss:#2d5a27; --fern:#4a7c42;
+  --leaf:#7ab872; --mist:#a8d5a2; --paper:#f4f9f3; --cream:#fffef8;
+  --gold:#c8a84b; --mono:'Courier Prime',monospace; --display:'Courier Prime',monospace;
+}
+html,body{height:100%;background:var(--ink);font-family:var(--mono);overflow-x:hidden}
+#app{min-height:100vh}
+
+/* SETUP */
+.setup{min-height:100vh;background:var(--ink);padding:24px 14px 40px;
+  display:flex;flex-direction:column;align-items:center}
+.setup::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 40% at 50% -10%,#2d5a2730,transparent)}
+.logo{font-family:var(--display);font-size:11px;font-weight:800;color:var(--leaf);
+  letter-spacing:5px;text-transform:uppercase;margin-bottom:6px;opacity:.7}
+.h1{font-family:var(--display);font-size:34px;font-weight:800;color:var(--paper);
+  text-align:center;line-height:1;margin-bottom:4px}
+.h2{color:var(--leaf);font-size:10px;letter-spacing:3px;margin-bottom:28px;text-align:center}
+.card{background:var(--paper);border-radius:14px;padding:20px 18px;width:100%;
+  max-width:480px;margin-bottom:12px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.ct{font-family:var(--display);font-size:11px;font-weight:800;color:var(--moss);
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:14px}
+
+/* Procedeu */
+.ptoggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtn{border:2px solid #ddd;border-radius:10px;padding:14px 10px;
+  background:white;cursor:pointer;text-align:center;transition:all .15s;user-select:none}
+.pbtn.on{border-color:var(--moss);background:var(--forest);color:white}
+.pbtn .pi{font-size:26px;margin-bottom:5px}
+.pbtn .pl{font-family:var(--display);font-size:15px;font-weight:800;display:block}
+.pbtn .pd{font-size:10px;opacity:.65;margin-top:3px;line-height:1.3;display:block}
+.pbtn.on .pd{color:var(--mist);opacity:.8}
+.c5info{background:var(--forest);color:white;border-radius:8px;padding:11px 13px;
+  margin-top:11px;font-size:11px;line-height:1.9;display:none}
+.c5info.show{display:block}
+.c5info strong{color:var(--gold)}
+
+/* Meta */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mf label{display:block;font-size:9px;font-weight:700;color:var(--moss);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.mf input{width:100%;border:1.5px solid #ddd;border-radius:7px;padding:9px 10px;
+  font-family:var(--mono);font-size:13px;background:var(--cream);outline:none;
+  transition:border-color .15s}
+.mf input:focus{border-color:var(--moss);background:#fffef0}
+.mf.full{grid-column:1/-1}
+
+/* Species */
+.ssearch{position:relative;margin-bottom:11px}
+.ssearch input{width:100%;border:1.5px solid #ddd;border-radius:8px;
+  padding:10px 34px 10px 12px;font-family:var(--mono);font-size:13px;
+  background:var(--cream);outline:none}
+.ssearch input:focus{border-color:var(--moss)}
+.sclr{position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  background:none;border:none;font-size:18px;cursor:pointer;color:#aaa}
+.ghdr{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 10px;border-radius:7px;cursor:pointer;margin-bottom:6px;
+  font-family:var(--display);font-size:11px;font-weight:800;
+  letter-spacing:1px;text-transform:uppercase;color:white}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border-radius:6px;padding:5px 10px;cursor:pointer;font-family:var(--mono);
+  font-size:11px;border:1.5px solid #ddd;background:white;transition:all .12s;user-select:none}
+.chip.on{color:white;border-color:transparent}
+.chip .cc{font-weight:700;font-size:12px}
+.chip .cn{font-size:9px;opacity:.75;display:block}
+.cusrow{display:flex;gap:6px;margin-top:10px}
+.cusrow input{border:1.5px solid #ddd;border-radius:7px;padding:8px 10px;
+  font-family:var(--mono);font-size:12px;background:var(--cream);outline:none;flex:1}
+.cusrow input:focus{border-color:var(--moss)}
+.badd{background:var(--moss);color:white;border:none;border-radius:7px;
+  padding:8px 14px;font-family:var(--display);font-size:12px;font-weight:800;cursor:pointer}
+.ssum{background:var(--forest);color:white;border-radius:10px;padding:12px 14px;margin-top:12px}
+.schips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px}
+.sch{background:rgba(255,255,255,.15);border-radius:5px;padding:3px 9px;
+  font-size:11px;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
+.bstart{display:block;width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--moss),var(--fern));
+  color:white;border:none;border-radius:10px;
+  font-family:var(--display);font-size:16px;font-weight:800;
+  cursor:pointer;letter-spacing:1px;box-shadow:0 4px 20px rgba(45,90,39,.4);
+  transition:all .15s}
+.bstart:disabled{background:#888;box-shadow:none;cursor:default}
+
+/* INV SCREEN */
+.inv{min-height:100vh;background:#f0f7ee}
+.topbar{background:var(--forest);color:white;padding:11px 13px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;gap:8px;flex-wrap:wrap}
+.ttl{font-family:var(--display);font-size:15px;font-weight:800;color:var(--mist)}
+.tsub{font-size:10px;color:var(--leaf);margin-top:1px}
+.tbtns{display:flex;gap:5px}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  color:white;border-radius:6px;padding:6px 10px;font-family:var(--mono);
+  font-size:11px;cursor:pointer;white-space:nowrap}
+.tbtn:active{background:rgba(255,255,255,.25)}
+
+/* Circle bar */
+.cbar{background:var(--ink);padding:9px 13px;overflow-x:auto;
+  display:flex;gap:7px;align-items:center;
+  position:sticky;top:50px;z-index:99;border-bottom:1px solid #1a3d14}
+.cbar::-webkit-scrollbar{height:2px}
+.cblbl{color:var(--mist);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;white-space:nowrap;margin-right:2px}
+.cbtn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);
+  color:white;border-radius:7px;padding:6px 11px;font-family:var(--mono);
+  font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:all .12s;min-width:38px;text-align:center}
+.cbtn.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.cbtn.data{border-color:var(--leaf)}
+.cadd{background:none;border:1.5px dashed rgba(255,255,255,.25);
+  color:rgba(255,255,255,.4);border-radius:7px;padding:6px 11px;
+  font-size:16px;cursor:pointer;min-width:36px;text-align:center}
+.cadd:active{border-color:var(--leaf);color:var(--leaf)}
+
+/* Species tabs */
+.stabs{display:flex;overflow-x:auto;background:white;border-bottom:2px solid #d0e8cc;padding:0 10px}
+.stabs::-webkit-scrollbar{height:2px}
+.stab{padding:9px 13px;font-family:var(--mono);font-size:12px;font-weight:700;
+  cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;
+  color:#888;transition:all .12s;margin-bottom:-2px}
+.stab.on{color:var(--moss);border-bottom-color:var(--moss)}
+.stab .tc{display:inline-block;background:var(--moss);color:white;
+  border-radius:10px;padding:0 5px;font-size:9px;margin-left:3px}
+
+/* Tally */
+.tsect{padding:12px}
+.spname{font-family:var(--display);font-size:14px;font-weight:800;color:var(--forest);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spbadge{background:var(--forest);color:white;border-radius:20px;
+  padding:2px 10px;font-size:11px;font-family:var(--mono);font-weight:400}
+.qblock{margin-bottom:14px}
+.qlbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:4px 9px;border-radius:5px;display:inline-block;margin-bottom:8px}
+.dgrid{display:grid;gap:5px}
+.dc{background:white;border:1.5px solid #d0e8cc;border-radius:8px;padding:4px 2px;
+  text-align:center;cursor:pointer;transition:all .1s;user-select:none;
+  position:relative;min-height:54px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.dc:active{transform:scale(.93)}
+.dc.hv{background:#e4f9e0;border-color:var(--fern)}
+.dc.hh{background:#c4e8be;border-color:var(--moss)}
+.dl{font-size:9px;color:#aaa;margin-bottom:1px}
+.dt{font-size:10px;color:var(--forest);letter-spacing:-1px;line-height:1.1}
+.dn{font-size:13px;font-weight:700;color:var(--moss)}
+.dm{position:absolute;bottom:2px;right:4px;font-size:14px;color:#ccc;line-height:1}
+
+/* Bottom bar */
+.sbar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:white;
+  padding:9px 14px;display:flex;justify-content:space-around;align-items:center;
+  border-top:2px solid var(--moss);z-index:200}
+.si{text-align:center}
+.sl{font-size:9px;color:var(--leaf);letter-spacing:1px;text-transform:uppercase}
+.sv{font-family:var(--display);font-size:20px;font-weight:800;color:var(--mist)}
+.sv.gold{color:var(--gold)}
+
+/* CENTRAL */
+.cen{min-height:100vh;background:#f0f7ee;padding-bottom:30px}
+.ctopbar{background:var(--ink);color:white;padding:12px 13px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.csec{margin:14px 10px 0;overflow-x:auto}
+.csec-t{font-family:var(--display);font-weight:800;font-size:11px;color:var(--forest);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.ctbl{width:100%;border-collapse:collapse;font-size:11px}
+.ctbl th{background:var(--forest);color:white;padding:7px 5px;text-align:center;
+  border:1px solid var(--moss);font-size:10px;white-space:nowrap}
+.ctbl td{padding:5px 5px;text-align:center;border:1px solid #c4d8bc}
+.ctbl tr:nth-child(even) td{background:#f4fbf2}
+.ctbl .tr td{background:var(--mist)!important;font-weight:700;
+  font-family:var(--display);font-size:12px}
+
+@media print{.sbar,.tbtns,.cbar,.stabs{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ALL_SP=[
+  ["MO","Molid","R"],["BR","Brad","R"],["PI","Pin silvic","R"],["PN","Pin negru","R"],
+  ["PS","Pin strob","R"],["LA","Larice","R"],["DU","Duglas","R"],["TI","Tisă","R"],
+  ["ZA","Zâmbru","R"],["JNP","Jneapăn","R"],
+  ["FA","Fag","FP"],["ST","Stejar pedunculat","FP"],["GO","Gorun","FP"],
+  ["CE","Cer","FP"],["GN","Gârnița","FP"],["SB","Stejar brumăriu","FP"],
+  ["SPU","Stejar pufos","FP"],["DT","Diverse tari","FP"],
+  ["PAM","Paltin de munte","FM"],["PAC","Paltin de câmp","FM"],
+  ["FR","Frasin","FM"],["FRO","Frasin de câmp","FM"],
+  ["TE","Tei pucios","FM"],["TEA","Tei argintiu","FM"],["CA","Carpen","FM"],
+  ["CI","Cireș sălbatic","FM"],["ME","Mesteacăn","FM"],["AN","Anin negru","FM"],
+  ["AM","Anin de munte","FM"],["PL","Plop tremurător","FM"],["PLH","Plop hibrid","FM"],
+  ["PLA","Plop alb","FM"],["PLN","Plop negru","FM"],["SA","Salcie albă","FM"],
+  ["SC","Scoruș de munte","FM"],["SCA","Scoruș de câmp","FM"],
+  ["UL","Ulm de câmp","FM"],["ULM","Ulm de munte","FM"],["JU","Jugastru","FM"],
+  ["AR","Arțar tătăresc","FM"],["PR","Pâr pădureț","FM"],["MP","Măr pădureț","FM"],
+  ["NU","Nuc comun","FM"],["CAR","Castan comestibil","FM"],["OA","Ostrița","FM"],
+  ["DM","Diverse moi","FM"],
+  ["SAL","Salcâm","EX"],["NUN","Nuc negru","EX"],["GLE","Glădiță","EX"],
+  ["OT","Oțetar","EX"],["PAU","Paulownia","EX"],["AIL","Ailant","EX"],
+].map(([c,n,t])=>({cod:c,nume:n,tip:t}));
+
+const GRP={
+  R: {l:"Rășinoase",c:"#1a3a5c"},
+  FP:{l:"Foioase princ.",c:"#2d5a27"},
+  FM:{l:"Foioase moi",c:"#6b4c10"},
+  EX:{l:"Exotice",c:"#5a1a4a"},
+};
+const DIAMS=Array.from({length:24},(_,i)=>8+i*4);
+const QUALS=[
+  {k:"I", l:"Cal. I",  bg:"#c8e6c9",fg:"#1a5a1a"},
+  {k:"II",l:"Cal. II", bg:"#dcedc8",fg:"#5a7a10"},
+  {k:"III",l:"Cal. III",bg:"#fff9c4",fg:"#8a5a10"},
+  {k:"Us",l:"Uscați",  bg:"#ffcdd2",fg:"#8a1a1a"},
+];
+
+const SK="fp_v3";
+let S={
+  sc:"setup",proc:"C500",
+  cods:[],extras:[],
+  meta:{ocol:"",up:"",ua:"",sup:"",pnr:"",op:""},
+  circles:[1],ac:1,asp:null,
+  data:{},srch:"",
+};
+
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const d=localStorage.getItem(SK);if(d)Object.assign(S,JSON.parse(d))}catch(e){}};
+
+const allSp=()=>[...ALL_SP,...S.extras];
+const selSp=()=>allSp().filter(s=>S.cods.includes(s.cod));
+const ck=()=>S.proc==="integral"?0:S.ac;
+const gc=(c,sp,d,q)=>S.data[c]?.[sp]?.[d]?.[q]||0;
+function sc2(c,sp,d,q,v){
+  if(!S.data[c])S.data[c]={};
+  if(!S.data[c][sp])S.data[c][sp]={};
+  if(!S.data[c][sp][d])S.data[c][sp][d]={};
+  S.data[c][sp][d][q]=Math.max(0,v);
+  save();render();
+}
+const cSp=(c,sp)=>DIAMS.reduce((s,d)=>s+QUALS.reduce((ss,q)=>ss+gc(c,sp,d,q.k),0),0);
+const cCirc=(c)=>selSp().reduce((s,sp)=>s+cSp(c,sp.cod),0);
+const cAll=()=>{
+  const circs=S.proc==="integral"?[0]:S.circles;
+  return circs.reduce((s,c)=>s+cCirc(c),0);
+};
+const hasData=c=>cCirc(c)>0;
+
+function tally(n){
+  if(!n)return'<span class="dt" style="color:#ddd">·</span>';
+  const g=Math.floor(n/5),r=n%5;
+  return`<span class="dt">${"𝄁".repeat(g)}${"||||".slice(0,r)}</span><span class="dn">${n}</span>`;
+}
+
+// Actions
+window.setP=p=>{S.proc=p;save();render()};
+window.togSp=c=>{const i=S.cods.indexOf(c);i>=0?S.cods.splice(i,1):S.cods.push(c);save();render()};
+window.togG=t=>{
+  const cs=allSp().filter(s=>s.tip===t).map(s=>s.cod);
+  const all=cs.every(c=>S.cods.includes(c));
+  if(all)S.cods=S.cods.filter(c=>!cs.includes(c));
+  else cs.forEach(c=>{if(!S.cods.includes(c))S.cods.push(c)});
+  save();render();
+};
+window.addC=()=>{
+  const cod=document.getElementById("cc")?.value.trim().toUpperCase();
+  const nu=document.getElementById("cn")?.value.trim();
+  if(!cod||!nu)return;
+  if(allSp().find(s=>s.cod===cod)){alert(`"${cod}" există deja!`);return}
+  S.extras.push({cod,nume:nu,tip:"FM"});
+  S.cods.push(cod);save();render();
+};
+window.um=(k,v)=>{S.meta[k]=v;save()};
+window.us=v=>{S.srch=v;render()};
+window.start=()=>{
+  if(!S.cods.length)return;
+  S.asp=S.cods[0];S.sc="inv";save();render();
+};
+window.goS=()=>{S.sc="setup";save();render()};
+window.goI=()=>{S.sc="inv";save();render()};
+window.goC=()=>{S.sc="central";save();render()};
+window.setCirc=c=>{S.ac=c;save();render()};
+window.addCirc=()=>{
+  const n=Math.max(...S.circles)+1;
+  S.circles.push(n);S.ac=n;save();render();
+};
+window.setSp=c=>{S.asp=c;save();render()};
+window.bump=(d,q,delta)=>sc2(ck(),S.asp,d,q,gc(ck(),S.asp,d,q)+delta);
+
+// Long press
+let pt=null;
+window.sp0=(d,q)=>{pt=setTimeout(()=>{pt=null;bump(d,q,-1)},600)};
+window.sp1=()=>{if(pt){clearTimeout(pt);pt=null}};
+
+// Export
+window.xCSV=()=>{
+  const circs=S.proc==="integral"?[0]:S.circles;
+  const rows=[["Cerc","Specia","Calitate",...DIAMS.map(d=>"Ø"+d),"TOTAL"]];
+  for(const c of circs){
+    const cl=S.proc==="integral"?"Integral":`Cerc ${c}`;
+    for(const sp of selSp())
+      for(const q of QUALS){
+        const vs=DIAMS.map(d=>gc(c,sp.cod,d,q.k));
+        const t=vs.reduce((a,b)=>a+b,0);
+        if(t>0) rows.push([cl,`${sp.cod} — ${sp.nume}`,q.l,...vs,t]);
+      }
+  }
+  const b=new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=`Inv_${S.meta.ua||"ua"}_${Date.now()}.csv`;a.click();
+};
+window.xJSON=()=>{
+  const b=new Blob([JSON.stringify({...S,date:new Date().toISOString()},null,2)],
+    {type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=`Inv_${S.meta.ua||"ua"}_${Date.now()}.json`;a.click();
+};
+
+// ── SETUP ──────────────────────────────────────────────────────
+function rSetup(){
+  const srch=S.srch.toLowerCase();
+  const filtered=srch?allSp().filter(s=>
+    s.cod.toLowerCase().includes(srch)||s.nume.toLowerCase().includes(srch)):allSp();
+
+  let gH="";
+  for(const [tip,g] of Object.entries(GRP)){
+    const gr=filtered.filter(s=>s.tip===tip);
+    if(!gr.length)continue;
+    const sc=gr.filter(s=>S.cods.includes(s.cod)).length;
+    const ai=sc===gr.length&&gr.length>0;
+    gH+=`
+    <div style="margin-bottom:12px">
+      <div class="ghdr" style="background:${g.c}" onclick="togG('${tip}')">
+        <span>${g.l} <span style="opacity:.55;font-size:10px">${gr.length}</span></span>
+        <span style="opacity:.55;font-size:10px">${sc>0?`✓${sc} `:""}${ai?"↑":"↓"}</span>
+      </div>
+      <div class="chips">
+        ${gr.map(s=>{const on=S.cods.includes(s.cod);
+          return`<div class="chip${on?" on":""}" style="${on?`background:${g.c};border-color:${g.c}`:""}"
+            onclick="togSp('${s.cod}')">
+            <span class="cc">${on?"✓ ":""}${s.cod}</span>
+            <span class="cn">${s.nume}</span>
+          </div>`;}).join("")}
+      </div>
+    </div>`;
+  }
+
+  const sl=selSp();
+  document.getElementById("app").innerHTML=`
+  <div class="setup">
+    <img src="./icon-512.png"
+      style="width:180px;height:180px;object-fit:contain;margin-bottom:16px;
+        filter:drop-shadow(0 8px 24px rgba(0,0,0,0.5));animation:logofade 0.8s ease">
+    <style>@keyframes logofade{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}</style>
+    <div class="logo">Silvicultură Română</div>
+    <div class="h1">Forestral</div>
+    <div class="h2">INVENTARIERE FORESTIERĂ</div>
+
+    <div class="card">
+      <div class="ct">1. Procedeul</div>
+      <div class="ptoggle">
+        <div class="pbtn${S.proc==="C500"?" on":""}" onclick="setP('C500')">
+          <div class="pi">⭕</div><span class="pl">C500</span>
+          <span class="pd">Cercuri 500 m²<br>R = 12,62 m</span>
+        </div>
+        <div class="pbtn${S.proc==="integral"?" on":""}" onclick="setP('integral')">
+          <div class="pi">🌳</div><span class="pl">Integrală</span>
+          <span class="pd">Toți arborii<br>din parchet</span>
+        </div>
+      </div>
+      <div class="c5info${S.proc==="C500"?" show":""}">
+        Suprafață cerc = <strong>500 m²</strong> · Raza = <strong>12,62 m</strong><br>
+        Factor extrapolare = <strong>20×</strong> (1 arbore/cerc = 20 arb/ha)<br>
+        Adaugi cercuri pe teren cu <strong>+</strong> · Navighezi liber între cercuri
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct">2. Date parchet</div>
+      <div class="mgrid">
+        <div class="mf"><label>Ocol silvic</label>
+          <input type="text" value="${S.meta.ocol}" oninput="um('ocol',this.value)" placeholder="Târgu Neamț"></div>
+        <div class="mf"><label>U.P.</label>
+          <input type="text" value="${S.meta.up}" oninput="um('up',this.value)" placeholder="U.P. I"></div>
+        <div class="mf"><label>U.A.</label>
+          <input type="text" value="${S.meta.ua}" oninput="um('ua',this.value)" placeholder="114F"></div>
+        <div class="mf"><label>Suprafața (ha)</label>
+          <input type="number" value="${S.meta.sup}" oninput="um('sup',this.value)"></div>
+        <div class="mf"><label>Punctaj nr.</label>
+          <input type="text" value="${S.meta.pnr}" oninput="um('pnr',this.value)"></div>
+        <div class="mf"><label>Operator</label>
+          <input type="text" value="${S.meta.op}" oninput="um('op',this.value)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct">3. Specii din parchet</div>
+      <div class="ssearch">
+        <input type="search" value="${S.srch}" oninput="us(this.value)"
+          placeholder="🔍 Cod, denumire, latină...">
+        ${S.srch?`<button class="sclr" onclick="us('')">×</button>`:""}
+      </div>
+      ${gH}
+      <div>
+        <div style="font-size:9px;font-weight:700;color:var(--moss);
+          letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">
+          + Specie personalizată
+        </div>
+        <div class="cusrow">
+          <input id="cc" type="text" maxlength="5" placeholder="Cod"
+            style="max-width:68px" oninput="this.value=this.value.toUpperCase()">
+          <input id="cn" type="text" placeholder="Denumire"
+            onkeydown="if(event.key==='Enter')addC()">
+          <button class="badd" onclick="addC()">+</button>
+        </div>
+      </div>
+      <div class="ssum">
+        <div style="font-size:9px;letter-spacing:2px;color:var(--mist);
+          text-transform:uppercase;margin-bottom:6px">Selectate (${sl.length})</div>
+        <div class="schips">
+          ${sl.length===0
+            ?'<span style="color:rgba(255,255,255,.3);font-size:12px">Nicio specie</span>'
+            :sl.map(s=>`<span class="sch" onclick="togSp('${s.cod}')">${s.cod} ×</span>`).join("")}
+        </div>
+        <button class="bstart" onclick="start()" ${sl.length===0?"disabled":""}>
+          ${sl.length>0?`🌲 Începe inventarierea (${sl.length} specii)`:"Selectează cel puțin o specie"}
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── INV ────────────────────────────────────────────────────────
+function rInv(){
+  const c=ck();
+  const sps=selSp();
+  const sp=sps.find(s=>s.cod===S.asp)||sps[0];
+  if(!sp){rSetup();return}
+  if(S.asp!==sp.cod)S.asp=sp.cod;
+  const is5=S.proc==="C500";
+  const cols=window.innerWidth<360?5:window.innerWidth<440?6:window.innerWidth<560?8:10;
+
+  const cbar=is5?`
+    <div class="cbar">
+      <span class="cblbl">Cerc:</span>
+      ${S.circles.map(ci=>`
+        <button class="cbtn${S.ac===ci?" on":""}${hasData(ci)?" data":""}"
+          onclick="setCirc(${ci})">${ci}</button>`).join("")}
+      <button class="cadd" onclick="addCirc()">＋</button>
+    </div>`:"";
+
+  const tabs=sps.map(s=>{
+    const t=cSp(c,s.cod);
+    return`<div class="stab${s.cod===sp.cod?" on":""}" onclick="setSp('${s.cod}')">
+      ${s.cod}${t>0?`<span class="tc">${t}</span>`:""}
+    </div>`;
+  }).join("");
+
+  let qH="";
+  for(const q of QUALS){
+    const qt=DIAMS.reduce((s,d)=>s+gc(c,sp.cod,d,q.k),0);
+    const cells=DIAMS.map(d=>{
+      const v=gc(c,sp.cod,d,q.k);
+      return`<div class="dc${v>0?" hv":""}${v>=10?" hh":""}"
+        ontouchstart="sp0(${d},'${q.k}')" ontouchend="sp1();bump(${d},'${q.k}',1)"
+        onclick="bump(${d},'${q.k}',1)"
+        oncontextmenu="bump(${d},'${q.k}',-1);return false">
+        <span class="dl">Ø${d}</span>
+        ${tally(v)}
+        ${v>0?`<span class="dm">−</span>`:""}
+      </div>`;
+    }).join("");
+    qH+=`<div class="qblock">
+      <span class="qlbl" style="background:${q.bg};color:${q.fg}">
+        ${q.l}${qt>0?` — ${qt} arb.`:""}
+      </span>
+      <div class="dgrid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
+    </div>`;
+  }
+
+  const spT=cSp(c,sp.cod),circT=cCirc(c),allT=cAll();
+  const cl=is5?`Cerc ${S.ac}`:"Parchet";
+
+  document.getElementById("app").innerHTML=`
+  <div class="inv" style="padding-bottom:66px">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="./icon-512.png" style="width:36px;height:36px;object-fit:contain;
+          border-radius:8px;flex-shrink:0">
+        <div>
+          <div class="ttl">Fișă Inventariere — ${S.meta.ua||"U.A."}</div>
+          <div class="tsub">${S.meta.ocol||"—"} · ${is5?"C500 · Cerc "+S.ac:"Integrală"}</div>
+        </div>
+      </div>
+      <div class="tbtns">
+        <button class="tbtn" onclick="goC()">📊</button>
+        <button class="tbtn" onclick="xCSV()">CSV</button>
+        <button class="tbtn" onclick="goS()">⚙️</button>
+      </div>
+    </div>
+    ${cbar}
+    <div class="stabs">${tabs}</div>
+    <div class="tsect">
+      <div class="spname">
+        ${sp.cod} — ${sp.nume}
+        ${spT>0?`<span class="spbadge">${spT} / ${cl}</span>`:""}
+      </div>
+      ${qH}
+    </div>
+    <div class="sbar">
+      ${is5?`<div class="si"><div class="sl">Cerc ${S.ac}</div><div class="sv">${circT}</div></div>`:""}
+      <div class="si"><div class="sl">${sp.cod} / ${cl}</div><div class="sv">${spT}</div></div>
+      <div class="si"><div class="sl">Total parchet</div><div class="sv gold">${allT}</div></div>
+    </div>
+  </div>`;
+}
+
+// ── CENTRAL ────────────────────────────────────────────────────
+function rCentral(){
+  const is5=S.proc==="C500";
+  const circs=is5?S.circles:[0];
+  const sps=selSp();
+
+  let spRows="";
+  for(const sp of sps){
+    const byQ=QUALS.map(q=>circs.reduce((s,c)=>s+DIAMS.reduce((ss,d)=>ss+gc(c,sp.cod,d,q.k),0),0));
+    const tot=byQ.reduce((a,b)=>a+b,0);
+    if(!tot)continue;
+    spRows+=`<tr>
+      <td style="text-align:left;font-weight:700">${sp.cod}</td>
+      <td style="text-align:left;font-size:10px">${sp.nume}</td>
+      ${byQ.map((v,i)=>`<td style="color:${QUALS[i].fg};font-weight:${v?700:400}">${v||"—"}</td>`).join("")}
+      <td style="font-weight:700;background:#c4e8be">${tot}</td>
+    </tr>`;
+  }
+
+  const qTots=QUALS.map((_,qi)=>sps.reduce((s,sp)=>
+    s+circs.reduce((ss,c)=>ss+DIAMS.reduce((sss,d)=>sss+gc(c,sp.cod,d,QUALS[qi].k),0),0),0));
+
+  let circTbl="";
+  if(is5){
+    const spCols=sps.map(sp=>`<th>${sp.cod}</th>`).join("");
+    const rows=S.circles.map(c=>{
+      const vs=sps.map(sp=>cSp(c,sp.cod));
+      return`<tr><td style="font-weight:700;color:var(--forest)">C${c}</td>
+        ${vs.map(v=>`<td>${v||""}</td>`).join("")}
+        <td style="font-weight:700;background:#c4e8be">${cCirc(c)||""}</td>
+      </tr>`;
+    }).join("");
+    const totRow=`<tr class="tr"><td>TOTAL</td>
+      ${sps.map(sp=>`<td>${circs.reduce((s,c)=>s+cSp(c,sp.cod),0)||""}</td>`).join("")}
+      <td>${cAll()}</td></tr>`;
+    circTbl=`<div class="csec">
+      <div class="csec-t">Total per cerc</div>
+      <table class="ctbl">
+        <thead><tr><th>Cerc</th>${spCols}<th>TOTAL</th></tr></thead>
+        <tbody>${rows}${totRow}</tbody>
+      </table>
+    </div>`;
+  }
+
+  let diamRows="";
+  for(const d of DIAMS){
+    const vs=sps.map(sp=>circs.reduce((s,c)=>s+QUALS.reduce((ss,q)=>ss+gc(c,sp.cod,d,q.k),0),0));
+    const tot=vs.reduce((a,b)=>a+b,0);
+    if(!tot)continue;
+    diamRows+=`<tr><td style="font-weight:700;color:var(--forest)">Ø${d}</td>
+      ${vs.map(v=>`<td>${v||""}</td>`).join("")}
+      <td style="font-weight:700;background:#c4e8be">${tot}</td>
+    </tr>`;
+  }
+
+  document.getElementById("app").innerHTML=`
+  <div class="cen">
+    <div class="ctopbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="./icon-512.png" style="width:36px;height:36px;object-fit:contain;border-radius:8px">
+        <div>
+          <div style="font-family:var(--display);font-size:15px;font-weight:800;color:var(--mist)">
+            Fișă Inventariere — Centralizator
+          </div>
+          <div style="font-size:10px;color:var(--leaf);margin-top:2px">
+            ${S.meta.ua||"U.A."} · ${is5?S.circles.length+" cercuri":"Integrală"}
+            · <strong style="color:var(--gold)">${cAll()} arbori</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="tbtn" onclick="xCSV()">📥 CSV</button>
+        <button class="tbtn" onclick="xJSON()">📥 JSON</button>
+        <button class="tbtn" onclick="goI()">← Inv.</button>
+      </div>
+    </div>
+
+    <div class="csec">
+      <div class="csec-t">Total per specie — toate ${is5?"cercurile":"parchetul"}</div>
+      <table class="ctbl">
+        <thead><tr><th>Cod</th><th style="text-align:left">Specia</th>
+          ${QUALS.map(q=>`<th style="color:${q.fg}">${q.l}</th>`).join("")}
+          <th>TOTAL</th></tr></thead>
+        <tbody>
+          ${spRows||`<tr><td colspan="${5+QUALS.length}" style="color:#aaa;padding:20px">
+            Nicio dată introdusă</td></tr>`}
+          <tr class="tr"><td colspan="2">TOTAL GENERAL</td>
+            ${qTots.map(t=>`<td>${t||""}</td>`).join("")}
+            <td>${cAll()}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    ${circTbl}
+
+    <div class="csec">
+      <div class="csec-t">Total per clasă de diametru</div>
+      <table class="ctbl">
+        <thead><tr><th>Diametru</th>
+          ${sps.map(s=>`<th>${s.cod}</th>`).join("")}
+          <th>TOTAL</th></tr></thead>
+        <tbody>
+          ${diamRows||`<tr><td colspan="${2+sps.length}" style="color:#aaa;padding:16px">Nicio dată</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function render(){
+  if(S.sc==="inv")rInv();
+  else if(S.sc==="central")rCentral();
+  else rSetup();
+}
+
+if("serviceWorker" in navigator)
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+load(); render();
+</script>
+</body>
+</html>
