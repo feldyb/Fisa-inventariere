@@ -296,23 +296,39 @@ window.addCirc=()=>{
 window.setSp=c=>{S.asp=c;save();render()};
 window.bump=(d,q,delta)=>sc2(ck(),S.asp,d,q,gc(ck(),S.asp,d,q)+delta);
 
-// Long press
-let pt=null;
-window.sp0=(d,q)=>{pt=setTimeout(()=>{pt=null;bump(d,q,-1)},600)};
+// Long press: touchstart starts timer, touchend cancels it and adds if not fired
+let pt=null,lpFired=false;
+window.sp0=(d,q)=>{lpFired=false;pt=setTimeout(()=>{lpFired=true;pt=null;bump(d,q,-1)},600)};
 window.sp1=()=>{if(pt){clearTimeout(pt);pt=null}};
+window.spTap=(d,q)=>{if(!lpFired)bump(d,q,1);lpFired=false;};
 
 // Export
 window.xCSV=()=>{
   const circs=S.proc==="integral"?[0]:S.circles;
-  const rows=[["Cerc","Specia","Calitate",...DIAMS.map(d=>"Ø"+d),"TOTAL"]];
+  // Header: Cerc | Specia | Cod | Calitate | Ø8 | Ø12 | ... | Ø100 | TOTAL
+  const hdr=["Cerc","Specia","Cod","Calitate",...DIAMS.map(d=>"Ø"+d),"TOTAL"];
+  const rows=[hdr];
   for(const c of circs){
     const cl=S.proc==="integral"?"Integral":`Cerc ${c}`;
-    for(const sp of selSp())
+    for(const sp of selSp()){
       for(const q of QUALS){
         const vs=DIAMS.map(d=>gc(c,sp.cod,d,q.k));
         const t=vs.reduce((a,b)=>a+b,0);
-        if(t>0) rows.push([cl,`${sp.cod} — ${sp.nume}`,q.l,...vs,t]);
+        // include row even if empty so structure is complete
+        rows.push([cl, sp.nume, sp.cod, q.l, ...vs, t]);
       }
+      // blank separator between species
+      rows.push([]);
+    }
+  }
+  // Also add summary sheet data at bottom
+  rows.push([]);
+  rows.push(["=== CENTRALIZATOR ===","","","","","","",""]);
+  rows.push(["Specia","Cod",...QUALS.map(q=>q.l),"TOTAL"]);
+  for(const sp of selSp()){
+    const byQ=QUALS.map(q=>circs.reduce((s,c)=>s+DIAMS.reduce((ss,d)=>ss+gc(c,sp.cod,d,q.k),0),0));
+    const t=byQ.reduce((a,b)=>a+b,0);
+    if(t>0) rows.push([sp.nume,sp.cod,...byQ,t]);
   }
   const b=new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);
@@ -361,7 +377,7 @@ function rSetup(){
       style="width:180px;height:180px;object-fit:contain;margin-bottom:16px;
         filter:drop-shadow(0 8px 24px rgba(0,0,0,0.5));animation:logofade 0.8s ease">
     <style>@keyframes logofade{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}</style>
-    <div class="logo">Amenajare Silvică</div>
+    <div class="logo">Silvicultură Română</div>
     <div class="h1">Forestral</div>
     <div class="h2">INVENTARIERE FORESTIERĂ</div>
 
